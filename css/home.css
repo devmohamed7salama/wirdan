@@ -1,0 +1,12 @@
+.hero { min-height:520px; display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:40px; padding:45px 0 70px; }
+.hero-copy h1 span { color:var(--green); }
+.hero-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; }
+.hero-panel { background:var(--green-dark); color:#fff; padding:30px; border-radius:24px; position:relative; overflow:hidden; }
+.hero-panel::after { content:""; position:absolute; width:230px; height:230px; border:1px solid rgba(255,255,255,.15); border-radius:50%; left:-85px; bottom:-100px; }
+.next-label { color:#bcdfce; margin:0; }
+.next-prayer { font-size:2.4rem; margin:8px 0; }
+.next-time { color:#f2d18a; font-size:1.2rem; }
+.feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.feature-card { padding:22px; border-radius:14px; background:var(--mint); }
+.feature-card .icon { color:var(--green); font-size:1.5rem; }
+@media(max-width:700px) { .hero { grid-template-columns:1fr; min-height:auto; gap:18px; } .feature-grid { grid-template-columns:1fr; } }

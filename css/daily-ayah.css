@@ -1,0 +1,5 @@
+.ayah-card { width:min(100%, 800px); min-height:390px; margin-inline:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#1d6049; color:#fff; padding:clamp(28px,6vw,64px); border-radius:24px; text-align:center; }
+.ayah-text { width:100%; font-size:clamp(1.55rem,4vw,2.45rem); line-height:2.2; }
+.ayah-ref { width:100%; color:#c3e2d1; margin-bottom:24px; }
+.ayah-card .btn { background:#f5e0ac; color:#513b0c; }
+.ayah-card .btn:hover { background:#e9c878; }

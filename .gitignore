@@ -1,0 +1,7 @@
+# Generated presentation material
+pdf-review-guides/
+build-review-guides.js
+
+# Operating-system files
+Thumbs.db
+.DS_Store
