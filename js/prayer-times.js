@@ -4,7 +4,7 @@
 // عرض الصلوات الخمس، حساب الصلاة القادمة والوقت المتبقي لها، وتحديث العد التنازلي كل دقيقة.
 // ============================================================================
 
-// قائمة المدن المتاحة مع الدولة التابعة لها (مطلوبة في رابط الـ API)
+// 1. البيانات الثابتة (المدن المتاحة وأسماء الصلوات بالعربية)
 const cities = {
   Cairo: 'Egypt',
   Alexandria: 'Egypt',
@@ -13,134 +13,180 @@ const cities = {
   Aswan: 'Egypt'
 };
 
-// جلب عناصر الواجهة (قائمة اختيار المدينة، حاوية المواقيت، رسالة الحالة، والعد التنازلي)
-const citySelect = document.querySelector('#city');
-const timingsBox = document.querySelector('#timings');
-const statusBox = document.querySelector('#status');
-const countdownBox = document.querySelector('#countdown');
+// ربط اسم كل صلاة (كما يأتي من الـ API) باسمها بالعربية وبنفس ترتيبها في اليوم
+const prayerNames = {
+  Fajr: 'الفجر',
+  Dhuhr: 'الظهر',
+  Asr: 'العصر',
+  Maghrib: 'المغرب',
+  Isha: 'العشاء'
+};
 
-// كائن سيحتفظ بمواقيت الصلاة الحالية بعد جلبها من الـ API لاستخدامها في العد التنازلي
-let prayerTimes = {};
+// مصفوفة بترتيب الصلوات الخمس: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']
+const prayerOrder = Object.keys(prayerNames);
 
-// تعبئة قائمة الاختيار (<select>) بالمدن الموجودة في كائن cities
-Object.keys(cities).forEach(city => citySelect.add(new Option(city, city)));
+// 2. جلب عناصر الصفحة (DOM Elements)
+const cityDropdown = document.querySelector('#city');
+const updateCityButton = document.querySelector('#update-city');
+const statusMessage = document.querySelector('#status');
+const countdownContainer = document.querySelector('#countdown');
+const timingsContainer = document.querySelector('#timings');
 
-// تحديد المدينة المختارة مسبقاً من localStorage (أو القاهرة كخيار افتراضي)
-citySelect.value = readStorage('wirdan_city', 'Cairo');
+// متغير لحفظ مواقيت اليوم بعد جلبها من الـ API
+let todayTimings = {};
+
+// 3. تجهيز قائمة اختيار المدينة عند فتح الصفحة
+for (const cityName of Object.keys(cities)) {
+  cityDropdown.add(new Option(cityName, cityName));
+}
+// اختيار المدينة المحفوظة مسبقاً (أو القاهرة كافتراضي)
+cityDropdown.value = readStorage('wirdan_city', 'Cairo');
+
+// ============================================================================
+// دوال مساعدة لتنسيق وحساب الوقت
+// ============================================================================
 
 /**
- * تنظيف نص الوقت القادم من الـ API بإزالة أي إضافات مثل التوقيت الصيفي أو المنطقة الزمنية
- * (مثلاً: '04:35 (EET)' تصبح '04:35').
- *
- * @param {string} value - نص الوقت من الـ API.
- * @returns {string} الوقت بصيغة HH:MM فقط.
+ * تنظيف الوقت القادم من الـ API (مثلاً '04:35 (EET)' تصبح '04:35').
  */
-function cleanTime(value) {
-  return value.split(' ')[0];
+function formatTime(rawTime) {
+  return rawTime.split(' ')[0];
 }
 
 /**
- * تحويل الوقت من صيغة 'HH:MM' إلى إجمالي الدقائق منذ منتصف الليل
- * لتسهيل المقارنة وطرح الأوقات.
- *
- * @param {string} time - الوقت بصيغة 'HH:MM'.
- * @returns {number} عدد الدقائق منذ الساعة 00:00.
+ * تحويل الوقت من 'HH:MM' إلى إجمالي الدقائق منذ منتصف الليل لتسهيل المقارنة والطرح.
  */
-function toMinutes(time) {
-  const [h, m] = cleanTime(time).split(':').map(Number);
-  return h * 60 + m;
+function convertToMinutes(timeText) {
+  const cleanText = formatTime(timeText);
+  const parts = cleanText.split(':');
+  const hours = Number(parts[0]);
+  const minutes = Number(parts[1]);
+
+  return hours * 60 + minutes;
+}
+
+// ============================================================================
+// دوال عرض المواقيت وحساب الصلاة القادمة
+// ============================================================================
+
+/**
+ * رسم بطاقات الصلوات الخمس داخل الصفحة.
+ */
+function displayPrayerCards(timings) {
+  let cardsHtml = '';
+
+  for (const prayerKey of prayerOrder) {
+    const arabicName = prayerNames[prayerKey];
+    const prayerTime = formatTime(timings[prayerKey]);
+
+    cardsHtml += `
+      <article class="card prayer" data-prayer="${prayerKey}">
+        <p>${arabicName}</p>
+        <strong>${prayerTime}</strong>
+      </article>
+    `;
+  }
+
+  timingsContainer.innerHTML = cardsHtml;
 }
 
 /**
- * رسم بطاقات الصلوات الخمس داخل الصفحة بناءً على كائن المواقيت.
- *
- * @param {Object} timings - كائن المواقيت القادم من الـ API.
- */
-function renderTimings(timings) {
-  // ربط أسماء الصلوات بالإنجليزية (كما تأتي من الـ API) بأسمائها بالعربية للعرض
-  const names = {
-    Fajr: 'الفجر',
-    Dhuhr: 'الظهر',
-    Asr: 'العصر',
-    Maghrib: 'المغرب',
-    Isha: 'العشاء'
-  };
-
-  // بناء كود HTML لكل صلاة ودمجه ثم وضعه داخل timingsBox
-  timingsBox.innerHTML = Object.keys(names)
-    .map(key => `<article class="card prayer" data-prayer="${key}"><p>${names[key]}</p><strong>${cleanTime(timings[key])}</strong></article>`)
-    .join('');
-}
-
-/**
- * تحديد الصلاة القادمة، حساب الوقت المتبقي عليها بالساعات والدقائق،
- * وتمييز بطاقتها بكلاس 'active'.
+ * تحديد الصلاة القادمة وحساب الوقت المتبقي عليها وتمييز بطاقتها.
  */
 function updateCountdown() {
-  // الترتيب الزمني للصلوات الخمس خلال اليوم
-  const ordered = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  // لو المواقيت لسه متحملتش نخرج من الدالة
+  if (!todayTimings.Fajr) return;
 
-  // لو المواقيت لسه متحملتش نخرج فوراً لتجنب الأخطاء
-  if (!prayerTimes.Fajr) return;
+  // حساب الوقت الحالي بالدقائق
+  const currentTime = new Date();
+  const currentMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
 
-  // حساب الوقت الحالي بالدقائق منذ منتصف الليل
-  const now = new Date();
-  const minutes = now.getHours() * 60 + now.getMinutes();
+  // البحث عن أول صلاة لم يحن وقتها بعد؛ لو انتهت صلوات اليوم فالصلاة القادمة هي الفجر
+  let nextPrayerKey = 'Fajr';
+  for (const prayerKey of prayerOrder) {
+    const prayerMinutes = convertToMinutes(todayTimings[prayerKey]);
+    if (prayerMinutes > currentMinutes) {
+      nextPrayerKey = prayerKey;
+      break;
+    }
+  }
 
-  // البحث عن أول صلاة وقتها أكبر من الوقت الحالي؛
-  // لو عدى وقت العشاء (مفيش صلاة باقية النهاردة) تبقى الصلاة القادمة هي فجر بكرة ('Fajr')
-  let next = ordered.find(name => toMinutes(prayerTimes[name]) > minutes) || 'Fajr';
+  // حساب الدقائق المتبقية حتى الصلاة القادمة
+  let remainingMinutes = convertToMinutes(todayTimings[nextPrayerKey]) - currentMinutes;
 
-  // حساب الفرق بالدقائق بين وقت الصلاة القادمة والوقت الحالي
-  let diff = toMinutes(prayerTimes[next]) - minutes;
+  // لو الناتج صفر أو سالب (أي ننتظر فجر اليوم التالي)، نضيف 24 ساعة (1440 دقيقة)
+  if (remainingMinutes <= 0) {
+    remainingMinutes += 1440;
+  }
 
-  // لو الفرق صفر أو سالب (في حالة انتظار فجر اليوم التالي) نضيف 1440 دقيقة (24 ساعة)
-  if (diff <= 0) diff += 1440;
+  // تحويل الدقائق المتبقية إلى ساعات ودقائق
+  const remainingHours = Math.floor(remainingMinutes / 60);
+  const remainingMins = remainingMinutes % 60;
 
   // تمييز بطاقة الصلاة القادمة وإزالة التمييز عن الباقي
-  document.querySelectorAll('.prayer').forEach(item => {
-    item.classList.toggle('active', item.dataset.prayer === next);
-  });
+  const allPrayerCards = document.querySelectorAll('.prayer');
+  for (const card of allPrayerCards) {
+    const isNextPrayer = card.dataset.prayer === nextPrayerKey;
+    card.classList.toggle('active', isNextPrayer);
+  }
 
-  // عرض اسم الصلاة القادمة ووقتها والمدة المتبقية بالساعات والدقائق
-  countdownBox.innerHTML = `الصلاة القادمة: <strong>${next === 'Fajr' ? 'الفجر' : { Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' }[next]} — ${cleanTime(prayerTimes[next])}</strong>متبقي تقريبًا ${Math.floor(diff / 60)} ساعة و${diff % 60} دقيقة`;
+  // عرض النتيجة في صندوق العد التنازلي
+  const nextPrayerName = prayerNames[nextPrayerKey];
+  const nextPrayerTime = formatTime(todayTimings[nextPrayerKey]);
+
+  countdownContainer.innerHTML = `
+    الصلاة القادمة: <strong>${nextPrayerName} — ${nextPrayerTime}</strong>
+    متبقي تقريبًا ${remainingHours} ساعة و${remainingMins} دقيقة
+  `;
 }
 
+// ============================================================================
+// جلب مواقيت الصلاة من الـ API
+// ============================================================================
+
 /**
- * جلب مواقيت الصلاة للمدينة المختارة من AlAdhan API وتحديث الواجهة.
+ * تحميل مواقيت الصلاة للمدينة المختارة من AlAdhan API وتحديث الواجهة.
  */
-async function loadTimings() {
-  const city = citySelect.value;
+async function loadPrayerTimes() {
+  const selectedCity = cityDropdown.value;
+  const selectedCountry = cities[selectedCity];
 
-  // حفظ المدينة المختارة في localStorage لاستخدامها في الصفحة الرئيسية أو عند العودة
-  writeStorage('wirdan_city', city);
+  // حفظ المدينة المختارة لاستخدامها لاحقاً
+  writeStorage('wirdan_city', selectedCity);
 
-  // إظهار رسالة جارٍ التحميل وإعادة تعيين كلاس الحالة (لإزالة كلاس error لو كان موجوداً)
-  statusBox.textContent = 'جارٍ تحميل مواقيت اليوم…';
-  statusBox.className = 'status';
+  // إظهار رسالة التحميل وإزالة أي كلاس خطأ سابق
+  statusMessage.textContent = 'جارٍ تحميل مواقيت اليوم…';
+  statusMessage.className = 'status';
 
   try {
     // method=5 تشير إلى طريقة حساب الهيئة المصرية العامة للمساحة
-    const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${cities[city]}&method=5`;
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Request failed');
+    const apiUrl = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(selectedCity)}&country=${selectedCountry}&method=5`;
+    const response = await fetch(apiUrl);
 
-    // حفظ المواقيت في المتغير العام ثم رسمها وتحديث العد التنازلي
-    prayerTimes = (await response.json()).data.timings;
-    renderTimings(prayerTimes);
+    if (!response.ok) {
+      throw new Error('فشل الاتصال بالخادم');
+    }
+
+    const result = await response.json();
+    todayTimings = result.data.timings;
+
+    displayPrayerCards(todayTimings);
     updateCountdown();
 
-    statusBox.textContent = 'تم تحديث مواقيت اليوم.';
+    statusMessage.textContent = 'تم تحديث مواقيت اليوم.';
   } catch {
-    // في حالة فشل الاتصال أو وجود مشكلة في الاستجابة
-    statusBox.textContent = 'تعذر تحميل المواقيت الآن. حاول مرة أخرى.';
-    statusBox.className = 'status error';
+    statusMessage.textContent = 'تعذر تحميل المواقيت الآن. حاول مرة أخرى.';
+    statusMessage.className = 'status error';
   }
 }
 
-// عند الضغط على زر التحديث (#update-city) نجلب مواقيت المدينة المختارة
-document.querySelector('#update-city').addEventListener('click', loadTimings);
+// ============================================================================
+// تشغيل الأحداث والمؤقت
+// ============================================================================
 
-// تحميل المواقيت فور فتح الصفحة، ثم تحديث العد التنازلي تلقائياً كل دقيقة (60000 مللي ثانية)
-loadTimings();
+// عند الضغط على زر التحديث نجلب مواقيت المدينة المختارة
+updateCityButton.addEventListener('click', loadPrayerTimes);
+
+// تحميل المواقيت تلقائياً عند فتح الصفحة، وتحديث العد التنازلي كل دقيقة (60000 مللي ثانية)
+loadPrayerTimes();
 setInterval(updateCountdown, 60000);
