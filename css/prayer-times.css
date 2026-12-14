@@ -1,11 +1,82 @@
-.settings { display:flex; align-items:end; gap:12px; flex-wrap:wrap; }
-.field { display:grid; gap:6px; color:var(--muted); font-size:.9rem; }
-select { min-width:190px; padding:11px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
-.countdown { margin:24px 0; padding:24px; text-align:center; background:var(--green-dark); color:#fff; border-radius:16px; }
-.countdown strong { display:block; color:#f2d18a; font-size:2rem; }
-.prayer-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
-.prayer { text-align:center; padding:18px 10px; }
-.prayer.active { border-color:var(--gold); background:#fff9e9; }
-.prayer p { color:var(--muted); margin-bottom:5px; }
-.prayer strong { font-size:1.2rem; }
-@media(max-width:700px) { .prayer-grid { grid-template-columns:repeat(2,1fr); } }
+/* ============================================================================
+   ملف: css/prayer-times.css
+   الوظيفة: تنسيقات صفحة مواقيت الصلاة (اختيار المدينة، شريط العد التنازلي، وشبكة الصلوات).
+   ============================================================================ */
+
+/* شريط إعدادات اختيار المدينة وزر التحديث */
+.settings {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* تنسيق التسمية وحقل الاختيار */
+.field {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+/* قائمة اختيار المدينة */
+select {
+    min-width: 190px;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+}
+
+/* صندوق العد التنازلي للصلاة القادمة */
+.countdown {
+    margin: 24px 0;
+    padding: 24px;
+    text-align: center;
+    background: var(--green-dark);
+    color: #fff;
+    border-radius: 16px;
+}
+
+/* إبراز اسم ووقت الصلاة القادمة باللون الذهبي */
+.countdown strong {
+    display: block;
+    color: #f2d18a;
+    font-size: 2rem;
+}
+
+/* شبكة عرض الصلوات الخمس في 5 أعمدة متساوية */
+.prayer-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+/* بطاقة الصلاة الواحدة */
+.prayer {
+    text-align: center;
+    padding: 18px 10px;
+}
+
+/* تمييز بطاقة الصلاة القادمة بإطار ذهبي وخلفية دافئة */
+.prayer.active {
+    border-color: var(--gold);
+    background: #fff9e9;
+}
+
+.prayer p {
+    color: var(--muted);
+    margin-bottom: 5px;
+}
+
+.prayer strong {
+    font-size: 1.2rem;
+}
+
+/* تحويل شبكة الصلوات إلى عمودين على شاشات الهواتف */
+@media(max-width:700px) {
+    .prayer-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

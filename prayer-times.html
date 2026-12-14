@@ -1,4 +1,59 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>WIRDAN | مواقيت الصلاة</title><link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/prayer-times.css"></head><body>
-<header class="site-header"><nav class="container nav"><a class="brand" href="index.html"><span class="brand-mark">و</span>وِردان</a><div class="nav-links"><a href="index.html">الرئيسية</a><a class="active" href="prayer-times.html">الصلاة</a><a href="morning-adhkar.html">أذكار الصباح</a><a href="evening-adhkar.html">أذكار المساء</a><a href="daily-ayah.html">آية اليوم</a></div></nav></header>
-<main class="container"><section class="page-intro"><p class="eyebrow">وقتك بين يديك</p><h1>مواقيت الصلاة</h1><p class="lead">اختر مدينتك لتحصل على مواقيت اليوم. قد تختلف المواقيت المحسوبة عن التوقيت المحلي الرسمي.</p></section><section class="section"><div class="card settings"><label class="field">المدينة<select id="city"></select></label><button class="btn" id="update-city">تحديث المواقيت</button></div><p id="status" class="status"></p><div id="countdown" class="countdown">جارٍ تجهيز الصلاة القادمة…</div><div id="timings" class="prayer-grid"></div></section></main>
-<footer class="site-footer"><div class="container"><p>بيانات المواقيت: AlAdhan</p></div></footer><script src="js/storage.js"></script><script src="js/prayer-times.js"></script></body></html>
+<!doctype html>
+<!-- تحديد لغة الصفحة (العربية) واتجاه العرض من اليمين إلى اليسار -->
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>WIRDAN | مواقيت الصلاة</title>
+    <!-- ملفات التنسيق: التنسيق العام ثم تنسيق صفحة مواقيت الصلاة -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/prayer-times.css">
+</head>
+
+<body>
+    <!-- رأس الموقع وشريط التنقل العلوي -->
+    <header class="site-header">
+        <nav class="container nav"><a class="brand" href="index.html"><span class="brand-mark">و</span>وِردان</a>
+            <div class="nav-links"><a href="index.html">الرئيسية</a><a class="active"
+                    href="prayer-times.html">الصلاة</a><a href="morning-adhkar.html">أذكار الصباح</a><a
+                    href="evening-adhkar.html">أذكار المساء</a><a href="daily-ayah.html">آية اليوم</a></div>
+        </nav>
+    </header>
+
+    <!-- المحتوى الرئيسي للصفحة -->
+    <main class="container">
+        <!-- مقدمة الصفحة -->
+        <section class="page-intro">
+            <p class="eyebrow">وقتك بين يديك</p>
+            <h1>مواقيت الصلاة</h1>
+            <p class="lead">اختر مدينتك لتحصل على مواقيت اليوم. قد تختلف المواقيت المحسوبة عن التوقيت المحلي الرسمي.</p>
+        </section>
+
+        <!-- قسم إعدادات المدينة وعرض المواقيت -->
+        <section class="section">
+            <!-- شريط اختيار المدينة وزر التحديث -->
+            <div class="card settings"><label class="field">المدينة<select id="city"></select></label><button
+                    class="btn" id="update-city">تحديث المواقيت</button></div>
+            <!-- رسالة حالة التحميل أو الأخطاء -->
+            <p id="status" class="status"></p>
+            <!-- شريط العد التنازلي للصلاة القادمة -->
+            <div id="countdown" class="countdown">جارٍ تجهيز الصلاة القادمة…</div>
+            <!-- شبكة بطاقات الصلوات الخمس (تُملأ ديناميكياً عبر JS) -->
+            <div id="timings" class="prayer-grid"></div>
+        </section>
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="site-footer">
+        <div class="container">
+            <p>بيانات المواقيت: AlAdhan</p>
+        </div>
+    </footer>
+
+    <!-- استدعاء ملف التخزين المحلي أولاً ثم سكريبت مواقيت الصلاة -->
+    <script src="js/storage.js"></script>
+    <script src="js/prayer-times.js"></script>
+</body>
+
+</html>
